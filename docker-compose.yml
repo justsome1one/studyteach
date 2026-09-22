@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: studyteach_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - WEBAPP_URL=${WEBAPP_URL:-http://localhost:5173}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:///./studyteach.db}
+      - ADMIN_TELEGRAM_IDS=${ADMIN_TELEGRAM_IDS}
+      - JWT_SECRET=${JWT_SECRET:-studyteach_super_secure_jwt_secret_key_2026}
+      - ENVIRONMENT=production
+    volumes:
+      - ./backend/studyteach.db:/app/studyteach.db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: studyteach_frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
